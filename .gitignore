@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.python-version
+
+# Virtual environments
+venv/
+*/venv/
+
+# Logs
+*.log
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Docker / DB
+mongo_data/
+*.pid
+
+# Env files
+.env
+.env.*

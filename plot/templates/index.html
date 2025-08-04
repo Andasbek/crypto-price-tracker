@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BTC/USDT Live Chart</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        canvas {
+            width: 90vw !important;
+            height: 70vh !important;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+</head>
+<body>
+    <h1>BTC/USDT Live Price</h1>
+    <canvas id="priceChart"></canvas>
+
+    <script>
+        async function fetchData() {
+            const response = await fetch('/data');
+            const data = await response.json();
+            // Преобразуем timestamp в Date и цену в число
+            return data.map(item => ({
+                timestamp: new Date(item.timestamp),
+                price: Number(item.price)
+            }));
+        }
+
+        async function createChart() {
+            const data = await fetchData();
+            const ctx = document.getElementById('priceChart').getContext('2d');
+
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(item => item.timestamp),
+                    datasets: [{
+                        label: 'BTC/USDT Price',
+                        data: data.map(item => item.price),
+                        borderColor: 'rgb(255, 205, 86)',
+                        backgroundColor: 'rgba(255, 205, 86, 0.2)',
+                        borderWidth: 2,
+                        tension: 0.2,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    animation: false,
+                    scales: {
+                        x: {
+                            type: 'time',
+                            time: {
+                                tooltipFormat: 'HH:mm:ss',
+                                displayFormats: { second: 'HH:mm:ss' }
+                            },
+                            ticks: {
+                                color: '#aaa',
+                                font: { size: 12 }
+                            },
+                            grid: { color: '#333' }
+                        },
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                color: '#aaa',
+                                font: { size: 12 }
+                            },
+                            grid: { color: '#333' }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white',
+                                font: { size: 14 }
+                            }
+                        }
+                    }
+                }
+            });
+
+            return chart;
+        }
+
+        async function updateChart(chart) {
+            const data = await fetchData();
+
+            // Обновляем график
+            chart.data.labels = data.map(item => item.timestamp);
+            chart.data.datasets[0].data = data.map(item => item.price);
+            chart.update();
+        }
+
+        (async () => {
+            const chart = await createChart();
+            setInterval(() => updateChart(chart), 5000);
+        })();
+    </script>
+</body>
+</html>
